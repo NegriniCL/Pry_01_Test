@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reloj de Luchas</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --text: #f8fafc;
+      --accent: #14b8a6;
+      --warning: #f87171;
+      --rest: #2563eb;
+      --fight: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: min(840px, 100%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 3vw, 3rem);
+      letter-spacing: -0.04em;
+      text-align: center;
+    }
+
+    p {
+      margin: 0 0 24px;
+      text-align: center;
+      color: #cbd5e1;
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .display {
+      margin: 0 auto 24px;
+      width: min(100%, 560px);
+      padding: 24px;
+      border-radius: 26px;
+      background: #020617;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      display: grid;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .phase {
+      font-size: 1.3rem;
+      color: #f8fafc;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .clock {
+      font-size: clamp(5rem, 12vw, 9rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--text);
+      text-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      min-width: 130px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      color: #ffffff;
+      background: var(--accent);
+      box-shadow: 0 12px 30px rgba(20, 184, 166, 0.24);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #475569;
+      box-shadow: 0 10px 24px rgba(71, 85, 105, 0.22);
+    }
+
+    button.danger {
+      background: #ef4444;
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.22);
+    }
+
+    .hint {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .warning {
+      color: var(--warning);
+    }
+
+    .rest-state {
+      color: var(--rest);
+    }
+
+    .fight-state {
+      color: var(--fight);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Reloj de Luchas</h1>
+    <div class="settings">
+      <div class="card">
+        <h2>Tiempo de lucha</h2>
+        <div class="input-row">
+          <div class="field">
+            <label for="fightMinutes">Minutos</label>
+            <input id="fightMinutes" type="number" min="0" max="59" value="5" />
+          </div>
+          <div class="field">
+            <label for="fightSeconds">Segundos</label>
+            <input id="fightSeconds" type="number" min="0" max="59" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tiempo de descanso</h2>
+        <div class="input-row">
+          <div class="field">
+            <label for="restMinutes">Minutos</label>
+            <input id="restMinutes" type="number" min="0" max="59" value="2" />
+          </div>
+          <div class="field">
+            <label for="restSeconds">Segundos</label>
+            <input id="restSeconds" type="number" min="0" max="59" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rondas</h2>
+        <div class="field">
+          <label for="roundsCount">Cantidad</label>
+          <input id="roundsCount" type="number" min="1" max="20" value="3" />
+        </div>
+      </div>
+    </div>
+
+    <div class="display" id="display">
+      <div class="phase" id="roundLabel">Ronda 1 de 3</div>
+      <div class="phase" id="phaseLabel">Fase: Lucha</div>
+      <div class="clock" id="timerDisplay">05:00</div>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn">Iniciar</button>
+      <button id="pauseBtn" class="secondary" disabled>Pausa</button>
+      <button id="resetBtn" class="danger" disabled>Reiniciar</button>
+    </div>
+  </div>
+
+  <script>
+    const fightMinutes = document.getElementById('fightMinutes');
+    const fightSeconds = document.getElementById('fightSeconds');
+    const restMinutes = document.getElementById('restMinutes');
+    const restSeconds = document.getElementById('restSeconds');
+    const roundsCount = document.getElementById('roundsCount');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const roundLabel = document.getElementById('roundLabel');
+    const phaseLabel = document.getElementById('phaseLabel');
+    const display = document.getElementById('display');
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    let intervalId = null;
+    let remainingSeconds = 0;
+    let currentPhase = 'fight';
+    let currentRound = 1;
+    let totalRounds = Number(roundsCount.value) || 1;
+    let isRunning = false;
+    let warningTriggered = false;
+
+    function parseDuration(minutesInput, secondsInput) {
+      const minutes = Math.max(0, Math.min(59, Number(minutesInput.value)));
+      const seconds = Math.max(0, Math.min(59, Number(secondsInput.value)));
+      return minutes * 60 + seconds;
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const secs = Math.floor(seconds % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function updateDisplay() {
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      phaseLabel.textContent = `Fase: ${currentPhase === 'fight' ? 'Lucha' : 'Descanso'}`;
+      roundLabel.textContent = `Ronda ${currentRound} de ${totalRounds}`;
+      display.classList.toggle('rest-state', currentPhase === 'rest');
+      display.classList.toggle('fight-state', currentPhase === 'fight');
+
+      if (remainingSeconds <= 15) {
+        timerDisplay.style.color = '#fb7185';
+        display.style.borderColor = 'rgba(251, 113, 133, 0.4)';
+        display.style.boxShadow = '0 0 24px rgba(251, 113, 133, 0.28)';
+      } else if (currentPhase === 'fight') {
+        timerDisplay.style.color = '#f59e0b';
+        display.style.borderColor = 'rgba(245, 158, 11, 0.32)';
+        display.style.boxShadow = '0 0 24px rgba(245, 158, 11, 0.18)';
+      } else {
+        timerDisplay.style.color = '#60a5fa';
+        display.style.borderColor = 'rgba(96, 165, 250, 0.32)';
+        display.style.boxShadow = '0 0 24px rgba(96, 165, 250, 0.18)';
+      }
+    }
+
+    function playAlert() {
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+      gain.gain.setValueAtTime(0.001, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.16, audioContext.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.20);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.22);
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      if (remainingSeconds <= 0) {
+        currentPhase = 'fight';
+        remainingSeconds = parseDuration(fightMinutes, fightSeconds);
+      }
+
+      if (remainingSeconds <= 0) {
+        alert('Ingresa un tiempo válido de lucha o descanso antes de iniciar.');
+        return;
+      }
+
+      isRunning = true;
+      warningTriggered = remainingSeconds <= 15;
+      toggleButtons();
+
+      intervalId = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds -= 1;
+
+          if (remainingSeconds === 15 && !warningTriggered && currentPhase === 'fight') {
+            warningTriggered = true;
+            playAlert();
+          }
+        }
+
+        if (remainingSeconds <= 0) {
+          playAlert();
+          switchPhase();
+        }
+
+        updateDisplay();
+      }, 1000);
+    }
+
+    function switchPhase() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+
+      if (currentPhase === 'fight') {
+        if (currentRound >= totalRounds) {
+          finishSession();
+          return;
+        }
+        currentPhase = 'rest';
+      } else {
+        currentRound += 1;
+        currentPhase = 'fight';
+      }
+
+      remainingSeconds = currentPhase === 'fight'
+        ? parseDuration(fightMinutes, fightSeconds)
+        : parseDuration(restMinutes, restSeconds);
+      warningTriggered = remainingSeconds <= 15;
+      updateDisplay();
+
+      if (remainingSeconds > 0 && isRunning) {
+        intervalId = setInterval(() => {
+          remainingSeconds -= 1;
+          if (remainingSeconds === 15 && !warningTriggered && currentPhase === 'fight') {
+            warningTriggered = true;
+            playAlert();
+          }
+          if (remainingSeconds <= 0) {
+            playAlert();
+            switchPhase();
+          }
+          updateDisplay();
+        }, 1000);
+      }
+    }
+
+    function finishSession() {
+      isRunning = false;
+      currentPhase = 'finished';
+      remainingSeconds = 0;
+      clearInterval(intervalId);
+      intervalId = null;
+      phaseLabel.textContent = 'Sesión terminada';
+      roundLabel.textContent = `Completadas ${totalRounds} rondas`;
+      timerDisplay.style.color = '#a5b4fc';
+      display.style.borderColor = 'rgba(165, 180, 252, 0.4)';
+      display.style.boxShadow = '0 0 24px rgba(165, 180, 252, 0.28)';
+      toggleButtons();
+    }
+
+    function pauseTimer() {
+      if (!isRunning) return;
+      isRunning = false;
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      toggleButtons();
+    }
+
+    function resetTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      isRunning = false;
+      currentPhase = 'fight';
+      currentRound = 1;
+      totalRounds = Number(roundsCount.value) || 1;
+      remainingSeconds = parseDuration(fightMinutes, fightSeconds);
+      warningTriggered = remainingSeconds <= 15;
+      updateDisplay();
+      toggleButtons();
+    }
+
+    function toggleButtons() {
+      startBtn.textContent = isRunning ? 'Continuar' : 'Iniciar';
+      pauseBtn.disabled = !isRunning;
+      resetBtn.disabled = !isRunning && remainingSeconds === parseDuration(fightMinutes, fightSeconds) && currentPhase === 'fight';
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (!isRunning) {
+        startTimer();
+      }
+    });
+
+    pauseBtn.addEventListener('click', pauseTimer);
+    resetBtn.addEventListener('click', resetTimer);
+
+    [fightMinutes, fightSeconds, restMinutes, restSeconds, roundsCount].forEach(input => {
+      input.addEventListener('input', () => {
+        if (!isRunning) {
+          totalRounds = Number(roundsCount.value) || 1;
+          currentRound = Math.min(currentRound, totalRounds);
+          remainingSeconds = currentPhase === 'fight'
+            ? parseDuration(fightMinutes, fightSeconds)
+            : parseDuration(restMinutes, restSeconds);
+          updateDisplay();
+        }
+      });
+    });
+
+    remainingSeconds = parseDuration(fightMinutes, fightSeconds);
+    updateDisplay();
+    toggleButtons();
+  </script>
+</body>
+</html>
